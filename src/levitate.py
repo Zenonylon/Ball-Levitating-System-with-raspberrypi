@@ -78,7 +78,7 @@ def main():
                 sleep(0.01)  # 손 센서 소리가 천장 등에서 되돌아와 공 센서에 들어가지 않도록 기다림
 
             dist = ball.measure()
-            if dist is not None and dist >= config.BALL_SENSOR_HEIGHT + config.BALL_OUT_OF_RANGE:
+            if dist is not None and dist >= config.BALL_MAX_READING:
                 dist = None  # 관 바닥보다 먼 값은 메아리를 놓친 것 (공이 센서에 너무 가까울 때 52cm 근처로 튐)
             if dist is None:
                 misses += 1
