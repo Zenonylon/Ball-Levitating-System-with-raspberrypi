@@ -46,7 +46,8 @@ def main():
 
     fan = Fan()
     ball = Sonar(config.BALL_TRIG, config.BALL_ECHO, max_cm=config.BALL_SENSOR_HEIGHT + 10)
-    hand = None if args.target is not None else Sonar(config.HAND_TRIG, config.HAND_ECHO)
+    hand = None if args.target is not None else Sonar(config.HAND_TRIG, config.HAND_ECHO,
+                                                      max_cm=config.HAND_FAR * 1.5)
 
     # PID 출력은 기본 세기(hover)에 더하는 보정값
     pid = PID(args.kp, args.ki, args.kd,
@@ -56,11 +57,12 @@ def main():
     log_file = open(args.log, 'w', newline='') if args.log else None
     log = csv.writer(log_file) if log_file else None
     if log:
-        log.writerow(['t', 'target_cm', 'height_cm', 'duty', 'p', 'i', 'd'])
+        log.writerow(['t', 'hand_cm', 'target_cm', 'height_cm', 'duty', 'p', 'i', 'd'])
 
     period = 1.0 / config.LOOP_HZ
     target = args.target if args.target is not None else config.TARGET_LOW
     height = None
+    hand_cm = None
     misses = 0
     t0 = next_tick = monotonic()
     last_print = 0.0
@@ -69,10 +71,11 @@ def main():
     try:
         while True:
             if hand is not None:
-                new_target = hand_to_target(hand.measure())
+                hand_cm = hand.measure()
+                new_target = hand_to_target(hand_cm)
                 if new_target is not None:
                     target += 0.2 * (new_target - target)  # 손 떨림이 바로 팬에 전해지지 않게
-                sleep(0.005)  # 손 센서 메아리가 사라질 시간
+                sleep(0.01)  # 손 센서 소리가 천장 등에서 되돌아와 공 센서에 들어가지 않도록 기다림
 
             dist = ball.measure()
             if dist is not None and dist >= config.BALL_SENSOR_HEIGHT + config.BALL_OUT_OF_RANGE:
@@ -93,11 +96,13 @@ def main():
             now = monotonic() - t0
             if log and height is not None:
                 p = pid.kp * (target - height)
-                log.writerow([f"{now:.3f}", f"{target:.1f}", f"{height:.1f}", f"{fan.duty:.3f}",
+                hand_txt = "" if hand_cm is None else f"{hand_cm:.1f}"
+                log.writerow([f"{now:.3f}", hand_txt, f"{target:.1f}", f"{height:.1f}", f"{fan.duty:.3f}",
                               f"{p:.4f}", f"{pid.integral:.4f}", f"{pid.d_term:.4f}"])
             if now - last_print >= 0.5:
                 h = "  --" if height is None else f"{height:5.1f}"
-                print(f"{now:6.1f}s  목표 {target:5.1f}cm  공 {h}cm  팬 {fan.duty * 100:5.1f}%")
+                hd = "" if hand is None else ("  손   --  " if hand_cm is None else f"  손 {hand_cm:5.1f}cm")
+                print(f"{now:6.1f}s{hd}  목표 {target:5.1f}cm  공 {h}cm  팬 {fan.duty * 100:5.1f}%")
                 last_print = now
 
             next_tick += period
