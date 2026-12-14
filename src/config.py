@@ -21,9 +21,9 @@ BALL_DIAMETER = 4.0         # 탁구공 지름
 
 # ---- 목표 높이 ----
 # 손이 HY-SRF05 #2 위 HAND_NEAR~HAND_FAR 에 있으면 목표 높이를 TARGET_LOW~TARGET_HIGH 로 비례 대응
-# 2026-12-14: 손 센서값 6cm 일 때 공 높이 0. 손이 1cm 오르면 목표도 1cm 오르도록 맞춤
-HAND_NEAR = 6.0
-HAND_FAR = 47.0
+# 2026-12-14: 손 센서값 4cm 일 때 공 높이 0. 손이 1cm 오르면 목표도 1cm 오르도록 맞춤
+HAND_NEAR = 4.0
+HAND_FAR = 45.0
 TARGET_LOW = 0.0
 TARGET_HIGH = 41.0    # 공 윗면이 공 센서에서 4cm 떨어진 높이. 더 가까우면 센서가 공을 못 잼 (값이 52cm 근처로 튐)
 
