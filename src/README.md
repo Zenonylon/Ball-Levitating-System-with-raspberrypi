@@ -13,6 +13,7 @@ Raspberry Pi 4B 에서 실행하는 코드를 둠. 핀 배치는 저장소 루�
 | `fan_test.py` | 팬 단독 시험 (세기를 10% 씩 내렸다 올림) |
 | `fan_hold.py` | 팬을 정한 세기로 계속 돌림 (`python3 fan_hold.py 60`) |
 | `sonar_test.py` | 센서 2 개 거리 확인 (팬은 켜지 않음) |
+| `hand_test.py` | 손 센서만 읽어 손 거리와 그에 따른 목표 공 높이를 보여 줌 (팬은 켜지 않음) |
 
 ## 실행 순서
 
@@ -24,7 +25,8 @@ Raspberry Pi 4B 에서 실행하는 코드를 둠. 핀 배치는 저장소 루�
 4. `python3 levitate.py --target 20` — 목표 고정으로 PID 를 맞춤.
    공이 겨우 떠 있는 팬 세기를 찾아 `FAN_HOVER` 에 적고, `--kp --ki --kd` 로 계수를 바꿔 가며 시험.
    `--log run1.csv` 를 붙이면 시간 · 목표 · 높이 · 팬 세기가 CSV 로 남음
-5. `python3 levitate.py` — 손을 HY-SRF05 #2 위에서 올리고 내려 공이 따라오는지 확인
+5. `python3 hand_test.py` — 손을 센서 위에서 올리고 내려, 가장 낮게 · 높게 둘 손 거리를 `HAND_NEAR` · `HAND_FAR` 에 적음
+6. `python3 levitate.py` — 손을 HY-SRF05 #2 위에서 올리고 내려 공이 따라오는지 확인
 
 공 거리를 연속 10 번 못 읽으면 팬을 끄고 종료함.
 
