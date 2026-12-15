@@ -90,8 +90,11 @@ def main():
             else:
                 misses = 0
                 height = ball_height(dist)
-                duty = args.hover + pid.update(target, height, period)
-                fan.set(duty)
+                if height < config.LAUNCH_HEIGHT < target:
+                    fan.set(config.FAN_LAUNCH)
+                    pid.reset()
+                else:
+                    fan.set(args.hover + pid.update(target, height, period))
 
             now = monotonic() - t0
             if log and height is not None:
